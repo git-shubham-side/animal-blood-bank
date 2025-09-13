@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Species Blood Matcher</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #dc2626;
+            --secondary-color: #991b1b;
+            --accent-color: #fca5a5;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --gradient: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--gradient) !important;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-brand::before {
+            content: "🩸";
+            font-size: 1.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+
+        .page-container {
+            margin-top: 2rem;
+            margin-bottom: 4rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(220, 38, 38, 0.1);
+        }
+
+        .page-title {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+            font-weight: bold;
+            position: relative;
+            padding-bottom: 1rem;
+            font-size: 2.5rem;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--gradient);
+            border-radius: 2px;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .contact-form {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .contact-info {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .section-title {
+            color: var(--dark-color);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+            outline: none;
+        }
+
+        .btn-custom {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            background: var(--gradient);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .contact-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .contact-details h5 {
+            color: var(--dark-color);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .contact-details p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .result-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .result-success {
+            background: #dcfce7;
+            border: 2px solid #16a34a;
+            color: #15803d;
+        }
+
+        .result-error {
+            background: #fee2e2;
+            border: 2px solid #dc2626;
+            color: #b91c1c;
+        }
+
+        .map-section {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary-color);
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .map-placeholder {
+            background: #e2e8f0;
+            height: 300px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            border: 2px dashed #cbd5e1;
+        }
+
+        footer {
+            background: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: auto;
+        }
+
+        .icon-contact { color: var(--primary-color); }
+        .icon-form { color: #3b82f6; }
+        .icon-info { color: #10b981; }
+
+        .required-field::after {
+            content: " *";
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .page-container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+            
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="indexdemo.html">Species Blood Matcher and Locator</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="indexdemo.html"><i class="fas fa-home"></i> Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="search2demo.html"><i class="fas fa-search"></i> Search</a></li>
+                <li class="nav-item"><a class="nav-link" href="registerdemo.html"><i class="fas fa-plus-circle"></i> Register</a></li>
+                <li class="nav-item"><a class="nav-link" href="aboutdemo.html"><i class="fas fa-info-circle"></i> About</a></li>
+                <li class="nav-item"><a class="nav-link active" href="contactdemo.html"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-container">
+        <h2 class="page-title"><i class="fas fa-phone-alt icon-contact"></i> Contact Us</h2>
+        
+        <div class="contact-grid">
+            <!-- Contact Form -->
+            <div class="contact-form">
+                <h4 class="section-title"><i class="fas fa-paper-plane icon-form"></i> Send us a Message</h4>
+                
+                <form onsubmit="handleContact(event)">
+                    <div class="mb-3">
+                        <label class="form-label required-field"><i class="fas fa-user icon-form"></i> Your Name</label>
+                        <input type="text" id="contactName" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label required-field"><i class="fas fa-envelope icon-form"></i> Email Address</label>
+                        <input type="email" id="contactEmail" class="form-control" placeholder="Enter your email address" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-phone icon-form"></i> Phone Number</label>
+                        <input type="tel" id="contactPhone" class="form-control" placeholder="Enter your phone number (optional)">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label required-field"><i class="fas fa-tag icon-form"></i> Subject</label>
+                        <select id="contactSubject" class="form-select" required>
+                            <option value="">-- Select Subject --</option>
+                            <option value="General Inquiry">General Inquiry</option>
+                            <option value="Blood Donation">Blood Donation</option>
+                            <option value="Emergency Request">Emergency Request</option>
+                            <option value="Technical Support">Technical Support</option>
+                            <option value="Partnership">Partnership</option>
+                            <option value="Feedback">Feedback</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label required-field"><i class="fas fa-comment-alt icon-form"></i> Message</label>
+                        <textarea id="contactMessage" class="form-control" rows="5" placeholder="Enter your message here..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-custom">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+
+                    <!-- Result Message -->
+                    <div id="resultMessage" class="result-message"></div>
+                </form>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="contact-info">
+                <h4 class="section-title"><i class="fas fa-info-circle icon-info"></i> Get in Touch</h4>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h5>Our Location</h5>
+                        <p>123 Blood Bank Street<br>Medical District, Pune - 411001<br>Maharashtra, India</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h5>Phone Numbers</h5>
+                        <p>Emergency: +91 9876543210<br>General: +91 9876543211<br>Available 24/7</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h5>Email Address</h5>
+                        <p>info@speciesbloodmatcher.com<br>support@speciesbloodmatcher.com<br>emergency@speciesbloodmatcher.com</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h5>Working Hours</h5>
+                        <p>Monday - Friday: 9:00 AM - 6:00 PM<br>Saturday: 9:00 AM - 2:00 PM<br>Emergency: 24/7</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h5>Follow Us</h5>
+                        <p>Stay connected on social media<br>Facebook | Twitter | Instagram<br>LinkedIn | YouTube</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="map-section">
+            <h4 class="section-title"><i class="fas fa-map icon-info"></i> Find Us on Map</h4>
+            <div class="map-placeholder">
+                <div>
+                    <i class="fas fa-map-marked-alt" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                    <p>Interactive Map Coming Soon<br>Location: Medical District, Pune, Maharashtra</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2025 Species Blood Matcher and Locator. Saving Lives, One Drop at a Time.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function showMessage(message, type) {
+    const resultDiv = document.getElementById('resultMessage');
+    resultDiv.className = `result-message result-${type}`;
+    resultDiv.textContent = message;
+    resultDiv.style.display = 'block';
+    
+    // Auto-hide success messages after 5 seconds
+    if (type === 'success') {
+        setTimeout(() => {
+            resultDiv.style.display = 'none';
+        }, 5000);
+    }
+}
+
+function handleContact(event) {
+    event.preventDefault();
+    
+    // Get form data
+    const formData = {
+        name: document.getElementById('contactName').value,
+        email: document.getElementById('contactEmail').value,
+        phone: document.getElementById('contactPhone').value,
+        subject: document.getElementById('contactSubject').value,
+        message: document.getElementById('contactMessage').value,
+        timestamp: new Date().toISOString()
+    };
+
+    // Basic validation
+    if (!formData.name.trim()) {
+        showMessage('Please enter your name.', 'error');
+        return;
+    }
+
+    if (!formData.email.trim()) {
+        showMessage('Please enter your email address.', 'error');
+        return;
+    }
+
+    if (!formData.subject) {
+        showMessage('Please select a subject.', 'error');
+        return;
+    }
+
+    if (!formData.message.trim()) {
+        showMessage('Please enter your message.', 'error');
+        return;
+    }
+
+    if (formData.message.trim().length < 10) {
+        showMessage('Please enter a more detailed message (at least 10 characters).', 'error');
+        return;
+    }
+
+    // Simulate form submission
+    try {
+        // Here you would typically send the data to your server
+        // For now, we'll just simulate a successful submission
+        
+        showMessage(`✅ Thank you, ${formData.name}! Your message has been sent successfully. We'll get back to you soon.`, 'success');
+        
+        // Reset form after successful submission
+        setTimeout(() => {
+            document.querySelector('form').reset();
+        }, 2000);
+        
+    } catch (error) {
+        showMessage('❌ There was an error sending your message. Please try again later.', 'error');
+    }
+}
+
+// Clear messages when user starts typing
+document.getElementById('contactName').addEventListener('input', () => {
+    document.getElementById('resultMessage').style.display = 'none';
+});
+
+document.getElementById('contactEmail').addEventListener('input', () => {
+    document.getElementById('resultMessage').style.display = 'none';
+});
+
+document.getElementById('contactMessage').addEventListener('input', () => {
+    document.getElementById('resultMessage').style.display = 'none';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register Blood Bank - Species Blood Matcher</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #dc2626;
+        --secondary-color: #991b1b;
+        --accent-color: #fca5a5;
+        --success-color: #16a34a;
+        --warning-color: #d97706;
+        --danger-color: #dc2626;
+        --dark-color: #1f2937;
+        --light-color: #f8fafc;
+        --gradient: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      .navbar {
+        background: var(--gradient) !important;
+        box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
+        padding: 1rem 0;
+      }
+
+      .navbar-brand {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: white !important;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .navbar-brand::before {
+        content: "🩸";
+        font-size: 1.8rem;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        color: white !important;
+        transform: translateY(-2px);
+      }
+
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 2px;
+        background: white;
+        transition: width 0.3s ease;
+      }
+
+      .nav-link:hover::after,
+      .nav-link.active::after {
+        width: 100%;
+      }
+
+      .page-container {
+        margin-top: 2rem;
+        margin-bottom: 4rem;
+        padding: 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(220, 38, 38, 0.1);
+      }
+
+      .page-title {
+        text-align: center;
+        color: var(--primary-color);
+        margin-bottom: 2rem;
+        font-weight: bold;
+        position: relative;
+        padding-bottom: 1rem;
+      }
+
+      .page-title::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: var(--gradient);
+        border-radius: 2px;
+      }
+
+      .form-section {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 1.5rem;
+        border-left: 5px solid var(--primary-color);
+      }
+
+      .section-title {
+        color: var(--dark-color);
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .form-label {
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .form-control,
+      .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        outline: none;
+      }
+
+      .radio-group {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 0.5rem;
+      }
+
+      .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .radio-option:hover {
+        background: rgba(220, 38, 38, 0.05);
+      }
+
+      .radio-option input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary-color);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .disease-details {
+        background: #fff3cd;
+        border: 2px solid #ffc107;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-top: 1rem;
+        animation: slideDown 0.3s ease;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .btn-custom {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 150px;
+        justify-content: center;
+      }
+
+      .btn-add {
+        background: var(--gradient);
+        color: white;
+      }
+
+      .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+      }
+
+      .btn-cancel {
+        background: #6b7280;
+        color: white;
+      }
+
+      .btn-cancel:hover {
+        background: #4b5563;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(107, 114, 128, 0.3);
+      }
+
+      .result-message {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 600;
+        display: none;
+      }
+
+      .result-success {
+        background: #dcfce7;
+        border: 2px solid #16a34a;
+        color: #15803d;
+      }
+
+      .result-error {
+        background: #fee2e2;
+        border: 2px solid #dc2626;
+        color: #b91c1c;
+      }
+
+      .result-info {
+        background: #dbeafe;
+        border: 2px solid #3b82f6;
+        color: #1d4ed8;
+      }
+
+      footer {
+        background: var(--dark-color);
+        color: white;
+        text-align: center;
+        padding: 2rem 0;
+        margin-top: auto;
+      }
+
+      .icon-blood {
+        color: var(--primary-color);
+      }
+      .icon-pet {
+        color: #f59e0b;
+      }
+      .icon-user {
+        color: #3b82f6;
+      }
+      .icon-location {
+        color: #10b981;
+      }
+      .icon-health {
+        color: #8b5cf6;
+      }
+
+      .required-field::after {
+        content: " *";
+        color: var(--primary-color);
+      }
+
+      @media (max-width: 768px) {
+        .page-container {
+          margin: 1rem;
+          padding: 1rem;
+        }
+
+        .radio-group {
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .btn-group {
+          flex-direction: column;
+          align-items: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="indexdemo.html"
+          >Species Blood Matcher and Locator</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/search"
+                ><i class="fas fa-search"></i> Search</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="/register"
+                ><i class="fas fa-plus-circle"></i> Register</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/about"
+                ><i class="fas fa-info-circle"></i> About</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/contact"
+                ><i class="fas fa-envelope"></i> Contact</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="page-container">
+        <h2 class="page-title">
+          <i class="fas fa-paw icon-pet"></i> Register Your Species for Blood
+          Donation
+        </h2>
+
+        <form id="registrationForm" action="/register" method="post">
+          <!-- Species Information Section -->
+          <div class="form-section">
+            <h4 class="section-title">
+              <i class="fas fa-paw icon-pet"></i> Species Information
+            </h4>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-cat icon-pet"></i> Species Type</label
+                >
+                <select
+                  id="speciesType"
+                  name="speciesType"
+                  class="form-select"
+                  required
+                  onchange="updateBreeds()"
+                >
+                  <option value="">-- Select Species Type --</option>
+                  <option value="Cat">Cat</option>
+                  <option value="Dog">Dog</option>
+                  <option value="Cow">Cow</option>
+                  <option value="Buffalo">Buffalo</option>
+                  <option value="Horse">Horse</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-dna icon-pet"></i> Breed</label
+                >
+                <select
+                  id="breedType"
+                  name="breed"
+                  class="form-select"
+                  required
+                  onchange="updateBloodGroups()"
+                >
+                  <option value="">-- First Select Species --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-tint icon-blood"></i> Blood Group</label
+                >
+                <select
+                  id="bloodGroup"
+                  name="bloodGroup"
+                  class="form-select"
+                  required
+                >
+                  <option value="">-- First Select Species --</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-birthday-cake icon-pet"></i> Age (in
+                  years)</label
+                >
+                <input
+                  type="number"
+                  id="speciesAge"
+                  name="speciesAge"
+                  class="form-control"
+                  min="1"
+                  max="30"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner Information Section -->
+          <div class="form-section">
+            <h4 class="section-title">
+              <i class="fas fa-user icon-user"></i> Owner Information
+            </h4>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-user icon-user"></i> Owner Name</label
+                >
+                <input
+                  type="text"
+                  id="ownerName"
+                  name="ownerName"
+                  class="form-control"
+                  required
+                />
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-phone icon-user"></i> Contact Number</label
+                >
+                <input
+                  type="tel"
+                  id="contactNumber"
+                  name="contactNumber"
+                  class="form-control"
+                  pattern="[0-9]{10}"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-map-marker-alt icon-location"></i>
+                  City</label
+                >
+                <select id="city" name="city" class="form-select" required>
+                  <option value="">-- Select City --</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Nagpur">Nagpur</option>
+                  <option value="Thane">Thane</option>
+                  <option value="Nashik">Nashik</option>
+                  <option value="Kalyan-Dombivli">Kalyan-Dombivli</option>
+                  <option value="Vasai-Virar">Vasai-Virar</option>
+                  <option value="Chhatrapati Sambhajinagar">
+                    Chhatrapati Sambhajinagar
+                  </option>
+                  <option value="Navi Mumbai">Navi Mumbai</option>
+                  <option value="Solapur">Solapur</option>
+                  <option value="Amravati">Amravati</option>
+                  <option value="Nanded">Nanded</option>
+                  <option value="Kolhapur">Kolhapur</option>
+                  <option value="Akola">Akola</option>
+                  <option value="Jalgaon">Jalgaon</option>
+                  <option value="Ahmednagar">Ahmednagar</option>
+                  <option value="Beed">Beed</option>
+                  <option value="Bhandara">Bhandara</option>
+                  <option value="Buldhana">Buldhana</option>
+                  <option value="Chandrapur">Chandrapur</option>
+                  <option value="Dhule">Dhule</option>
+                  <option value="Dharashiv">Dharashiv</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-home icon-location"></i> Address</label
+                >
+                <textarea
+                  id="ownerAddress"
+                  name="ownerAddress"
+                  class="form-control"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Health Information Section -->
+          <div class="form-section">
+            <h4 class="section-title">
+              <i class="fas fa-heartbeat icon-health"></i> Health Information
+            </h4>
+
+            <div class="mb-3">
+              <label class="form-label required-field"
+                ><i class="fas fa-stethoscope icon-health"></i> Is your species
+                diseased?</label
+              >
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    name="speciesDiseased"
+                    value="Yes"
+                    onchange="toggleDiseaseFields('Yes')"
+                  />
+                  <span>Yes</span>
+                </label>
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    name="speciesDiseased"
+                    value="No"
+                    onchange="toggleDiseaseFields('No')"
+                  />
+                  <span>No</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="diseaseDetails" class="disease-details hidden">
+              <div class="mb-3">
+                <label class="form-label required-field"
+                  ><i class="fas fa-virus icon-health"></i> Disease Name</label
+                >
+                <input
+                  type="text"
+                  id="diseaseName"
+                  name="diseaseName"
+                  class="form-control"
+                  placeholder="Enter disease name"
+                />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label"
+                ><i class="fas fa-calendar-alt icon-blood"></i> Last Blood
+                Donation Date</label
+              >
+              <input type="date" id="lastDonationDate" class="form-control" />
+              <small class="text-muted"
+                >Leave blank if never donated before</small
+              >
+            </div>
+          </div>
+
+          <!-- Form Buttons -->
+          <div class="btn-group">
+            <button type="submit" class="btn-custom btn-add">
+              <i class="fas fa-plus-circle"></i> Add Species
+            </button>
+            <button
+              type="button"
+              class="btn-custom btn-cancel"
+              onclick="resetForm()"
+            >
+              <i class="fas fa-times-circle"></i> Cancel
+            </button>
+          </div>
+
+          <!-- Result Message -->
+          <div id="resultMessage" class="result-message"></div>
+        </form>
+      </div>
+    </div>
+
+    <footer>
+      <div class="container">
+        <p>
+          &copy; 2025 Species Blood Matcher and Locator. Saving Lives, One Drop
+          at a Time.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Species data
+      const speciesData = {
+        Cat: {
+          breeds: [
+            "Persian",
+            "Siamese",
+            "Maine Coon",
+            "Bengal",
+            "Ragdoll",
+            "British Shorthair",
+            "Indian Moggy",
+            "Bombay",
+            "Himalayan",
+          ],
+          bloodGroups: ["A", "B", "AB"],
+        },
+        Dog: {
+          breeds: [
+            "Indian Pariah",
+            "Labrador",
+            "German Shepherd",
+            "Golden Retriever",
+            "Beagle",
+            "Pug",
+            "Rottweiler",
+            "Doberman",
+            "Rajapalayam",
+            "Mudhol Hound",
+            "Rampur Hound",
+            "Kanni",
+            "Chippiparai",
+          ],
+          bloodGroups: [
+            "DEA 1.1+",
+            "DEA 1.1-",
+            "DEA 4+",
+            "DEA 4-",
+            "DEA 7+",
+            "DEA 7-",
+          ],
+        },
+        Cow: {
+          breeds: [
+            "Gir",
+            "Sahiwal",
+            "Holstein Friesian",
+            "Jersey",
+            "Red Sindhi",
+            "Amrit Mahal",
+            "Deoni",
+            "Hallikar",
+            "Hariana",
+            "Kangayam",
+            "Kankrej",
+            "Krishna Valley",
+            "Nimari",
+            "Ongole",
+            "Rathi",
+            "Tharparkar",
+            "Vechur",
+            "Malvi",
+            "Nagori",
+          ],
+          bloodGroups: ["A", "B", "C", "J", "L", "M", "R", "S"],
+        },
+        Buffalo: {
+          breeds: [
+            "Murrah",
+            "Jafarabadi",
+            "Surti",
+            "Mehsana",
+            "Pandharpuri",
+            "Bhadawari",
+            "Nili-Ravi",
+            "Toda",
+            "Marathwada",
+            "Kalahandi",
+          ],
+          bloodGroups: ["A", "B", "AB", "O"],
+        },
+        Horse: {
+          breeds: [
+            "Marwari",
+            "Kathiawari",
+            "Manipuri Pony",
+            "Bhutia",
+            "Spiti Horse",
+            "Zanskari",
+            "Deccani",
+            "Kachchhi-Sindhi",
+            "Chummarti",
+            "Ladakhi",
+            "Bhutani",
+            "Kashmiri",
+            "Darjeeling Pony",
+            "Malani",
+            "Sangla Valley Horse",
+          ],
+          bloodGroups: ["A", "C", "D", "K", "P", "Q", "U"],
+        },
+      };
+
+      // Initialize inventory in memory
+      let speciesInventory = JSON.parse(
+        localStorage.getItem("speciesInventory") || "[]"
+      );
+
+      function updateBreeds() {
+        const speciesType = document.getElementById("speciesType").value;
+        const breedSelect = document.getElementById("breedType");
+        const bloodGroupSelect = document.getElementById("bloodGroup");
+
+        // Clear existing options
+        breedSelect.innerHTML = '<option value="">-- Select Breed --</option>';
+        bloodGroupSelect.innerHTML =
+          '<option value="">-- Select Blood Group --</option>';
+
+        if (speciesType && speciesData[speciesType]) {
+          speciesData[speciesType].breeds.forEach((breed) => {
+            const option = document.createElement("option");
+            option.value = breed;
+            option.textContent = breed;
+            breedSelect.appendChild(option);
+          });
+        }
+      }
+
+      function updateBloodGroups() {
+        const speciesType = document.getElementById("speciesType").value;
+        const bloodGroupSelect = document.getElementById("bloodGroup");
+
+        // Clear existing options
+        bloodGroupSelect.innerHTML =
+          '<option value="">-- Select Blood Group --</option>';
+
+        if (speciesType && speciesData[speciesType]) {
+          speciesData[speciesType].bloodGroups.forEach((group) => {
+            const option = document.createElement("option");
+            option.value = group;
+            option.textContent = group;
+            bloodGroupSelect.appendChild(option);
+          });
+        }
+      }
+
+      function toggleDiseaseFields(selection) {
+        const diseaseDetails = document.getElementById("diseaseDetails");
+        const diseaseName = document.getElementById("diseaseName");
+
+        if (selection === "Yes") {
+          diseaseDetails.classList.remove("hidden");
+          diseaseName.required = true;
+        } else {
+          diseaseDetails.classList.add("hidden");
+          diseaseName.required = false;
+          diseaseName.value = "";
+        }
+      }
+
+      function showMessage(message, type) {
+        const resultDiv = document.getElementById("resultMessage");
+        resultDiv.className = `result-message result-${type}`;
+        resultDiv.textContent = message;
+        resultDiv.style.display = "block";
+
+        // Auto-hide success messages after 5 seconds
+        if (type === "success") {
+          setTimeout(() => {
+            resultDiv.style.display = "none";
+          }, 5000);
+        }
+      }
+
+      function handleRegister(event) {
+        event.preventDefault();
+
+        // Get form data
+        const formData = {
+          id: Date.now(), // Simple ID generation
+          speciesType: document.getElementById("speciesType").value,
+          breed: document.getElementById("breedType").value,
+          bloodGroup: document.getElementById("bloodGroup").value,
+          age: document.getElementById("speciesAge").value,
+          ownerName: document.getElementById("ownerName").value,
+          contactNumber: document.getElementById("contactNumber").value,
+          city: document.getElementById("city").value,
+          address: document.getElementById("ownerAddress").value,
+          isDiseased:
+            document.querySelector('input[name="speciesDiseased"]:checked')
+              ?.value === "Yes",
+          diseaseName: document.getElementById("diseaseName").value,
+          lastDonationDate: document.getElementById("lastDonationDate").value,
+          registrationDate: new Date().toISOString().split("T")[0],
+        };
+
+        // Validation
+        if (!document.querySelector('input[name="speciesDiseased"]:checked')) {
+          showMessage(
+            "Please specify if the species is diseased or not.",
+            "error"
+          );
+          return;
+        }
+
+        if (formData.isDiseased && !formData.diseaseName.trim()) {
+          showMessage("Please enter the disease name.", "error");
+          return;
+        }
+
+        // Validate last donation date (shouldn't be in future)
+        if (
+          formData.lastDonationDate &&
+          new Date(formData.lastDonationDate) > new Date()
+        ) {
+          showMessage("Last donation date cannot be in the future.", "error");
+          return;
+        }
+
+        // Add to inventory
+        speciesInventory.push(formData);
+        localStorage.setItem(
+          "speciesInventory",
+          JSON.stringify(speciesInventory)
+        );
+
+        // Show success message
+        const diseaseStatus = formData.isDiseased
+          ? `(Diseased: ${formData.diseaseName})`
+          : "(Healthy)";
+        showMessage(
+          `✅ Successfully registered ${formData.breed} ${formData.speciesType} with blood group ${formData.bloodGroup} ${diseaseStatus}`,
+          "success"
+        );
+
+        // Reset form after successful registration
+        setTimeout(() => {
+          resetForm();
+        }, 2000);
+      }
+
+      function resetForm() {
+        document.getElementById("registrationForm").reset();
+        document.getElementById("breedType").innerHTML =
+          '<option value="">-- First Select Species --</option>';
+        document.getElementById("bloodGroup").innerHTML =
+          '<option value="">-- First Select Species --</option>';
+        document.getElementById("diseaseDetails").classList.add("hidden");
+        document.getElementById("diseaseName").required = false;
+        document.getElementById("resultMessage").style.display = "none";
+      }
+
+      // Initialize form
+      document.addEventListener("DOMContentLoaded", function () {
+        // Set max date for last donation to today
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("lastDonationDate").max = today;
+      });
+    </script>
+  </body>
+</html>

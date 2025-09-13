@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Us - Species Blood Matcher</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      body {
+        font-family: "Roboto", sans-serif;
+        background: linear-gradient(135deg, #ff4e50, #f9d423);
+        overflow-x: hidden;
+      }
+      .hero {
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+          url("https://images.unsplash.com/photo-1588776814546-ec7e18b1ba91?auto=format&fit=crop&w=1400&q=80")
+            no-repeat center center/cover;
+        color: white;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+        padding: 120px 0;
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      .search-section {
+        margin-top: 30px;
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      }
+      .info-box {
+        text-align: center;
+        padding: 30px;
+        background: #fff0f0;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease, background 0.3s ease;
+      }
+      .info-box:hover {
+        transform: translateY(-10px);
+        background: #ffeaea;
+      }
+      .info-box i {
+        font-size: 50px;
+        margin-bottom: 15px;
+        color: #ff2e63;
+      }
+      footer {
+        background: linear-gradient(to right, #343a40, #212529);
+        color: white;
+        padding: 25px 0;
+        text-align: center;
+      }
+      .btn-gradient {
+        background: linear-gradient(to right, #ff4e50, #f9d423);
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        font-size: 18px;
+        border-radius: 50px;
+        transition: background 0.3s ease;
+      }
+      .btn-gradient:hover {
+        background: linear-gradient(to right, #f9d423, #ff4e50);
+      }
+      .carousel-caption {
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .about-content {
+        margin-top: 30px;
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        margin-bottom: 30px;
+      }
+      .about-content h4 {
+        color: #ff2e63;
+        margin-bottom: 20px;
+        font-weight: 700;
+      }
+      .about-content h2 {
+        color: #ff2e63;
+        margin-bottom: 30px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .about-content p {
+        color: #333;
+        line-height: 1.8;
+        font-size: 16px;
+      }
+      .feature-list {
+        list-style: none;
+        padding: 0;
+      }
+      .feature-list li {
+        margin: 15px 0;
+        padding: 15px;
+        background: #fff0f0;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        border-left: 4px solid #ff2e63;
+      }
+      .feature-list li:hover {
+        transform: translateX(10px);
+        background: #ffeaea;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="indexdemo.html"
+          >🩸 Species Blood Matcher and Locator</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="indexdemo.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="search2demo.html">Search</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="registerdemo.html">Register</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="aboutdemo.html">About</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="contactdemo.html">Contact</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div
+          id="bannerCarousel"
+          class="carousel slide"
+          data-bs-ride="carousel"
+          data-bs-interval="4000"
+        >
+          <div class="carousel-inner text-white">
+            <div class="carousel-item active">
+              <h1 class="display-4 fw-bold">About Species Blood Matcher</h1>
+              <p class="lead">
+                Connecting veterinarians with compatible animal blood sources
+                across all species.
+              </p>
+            </div>
+            <div class="carousel-item">
+              <h1 class="display-4 fw-bold">Save Animal Lives</h1>
+              <p class="lead">
+                Your veterinary network can be an animal's hope.
+              </p>
+            </div>
+            <div class="carousel-item">
+              <h1 class="display-4 fw-bold">Every Species Matters</h1>
+              <p class="lead">Be the reason an animal lives today.</p>
+            </div>
+          </div>
+          <button
+            class="carousel-control-prev"
+            type="button"
+            data-bs-target="#bannerCarousel"
+            data-bs-slide="prev"
+          >
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button
+            class="carousel-control-next"
+            type="button"
+            data-bs-target="#bannerCarousel"
+            data-bs-slide="next"
+          >
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+        </div>
+        <a href="search2demo.html" class="btn btn-gradient btn-lg mt-4"
+          >🔍 Find Animal Blood Now</a
+        >
+      </div>
+    </section>
+
+    <!-- About Us Content -->
+    <div class="container">
+      <div class="about-content">
+        <h2>Welcome to Species Blood Matcher and Locator</h2>
+        <p>
+          Welcome to <strong>Species Blood Matcher and Locator</strong> — a
+          specialized platform built to connect veterinarians, animal hospitals,
+          and wildlife conservationists with compatible animal blood sources.
+          Our mission is to ensure that life-saving animal blood is always
+          available when and where it's needed most for our animal companions
+          and wildlife.
+        </p>
+      </div>
+
+      <div class="about-content">
+        <h4><i class="fas fa-bullseye"></i> Our Mission</h4>
+        <p>
+          We aim to make the process of finding and matching animal blood types
+          as simple and efficient as possible. By centralizing data from
+          veterinary clinics, animal hospitals, and wildlife rehabilitation
+          centers, we empower animal care communities to respond quickly in
+          medical emergencies across different species.
+        </p>
+      </div>
+
+      <div class="about-content">
+        <h4><i class="fas fa-paw"></i> What We Offer</h4>
+        <ul class="feature-list">
+          <li>
+            <strong>🔍 Species Blood Search:</strong> Search for compatible
+            animal blood types across different species in your area.
+          </li>
+          <li>
+            <strong>🏥 Veterinary Network:</strong> View detailed veterinary
+            clinic and animal hospital contact information and blood inventory.
+          </li>
+          <li>
+            <strong>📝 Registration System:</strong> Register as an animal blood
+            donor, veterinary clinic, or wildlife rehabilitation center.
+          </li>
+          <li>
+            <strong>📞 Instant Connection:</strong> Get in touch with nearby
+            veterinary blood banks and animal hospitals instantly.
+          </li>
+          <li>
+            <strong>🧬 Species Compatibility:</strong> Access species-specific
+            blood compatibility charts and matching algorithms.
+          </li>
+          <li>
+            <strong>🚨 Emergency Network:</strong> Connect with emergency
+            veterinary services for critical animal blood transfusions.
+          </li>
+        </ul>
+      </div>
+
+      <div class="about-content">
+        <h4><i class="fas fa-users"></i> Our Team</h4>
+        <p>
+          We are a passionate group of veterinary professionals, wildlife
+          biologists, developers, designers, and animal welfare advocates
+          working together to save animal lives through innovative technology.
+          Our expertise spans across companion animal medicine, wildlife
+          conservation, emergency veterinary care, and cross-species blood
+          compatibility research.
+        </p>
+      </div>
+
+      <div class="about-content">
+        <h4><i class="fas fa-heart"></i> Why Animal Blood Matching Matters</h4>
+        <p>
+          Just like humans, animals have different blood types and compatibility
+          requirements that vary significantly across species. Emergency
+          transfusions can be the difference between life and death for injured
+          wildlife, surgical patients, or animals suffering from blood loss. Our
+          platform ensures that veterinarians and animal care professionals can
+          quickly locate the right blood type for any species, from domestic
+          pets like dogs and cats to exotic wildlife and farm animals.
+        </p>
+      </div>
+    </div>
+
+    <!-- Info Section -->
+    <section class="container mt-5">
+      <div class="row text-center">
+        <div class="col-md-4 info-box">
+          <i class="fas fa-hospital"></i>
+          <a
+            href="registerdemo.html"
+            style="text-decoration: none; color: black"
+            ><h4>Register Veterinary Clinic</h4></a
+          >
+          <p>
+            Animal hospitals and veterinary organizations can register and share
+            animal blood inventory.
+          </p>
+        </div>
+        <div class="col-md-4 info-box">
+          <i class="fas fa-tint"></i>
+          <h4>Track Animal Blood Availability</h4>
+          <p>
+            Users can check which veterinary clinic has what animal blood type
+            and compatibility for different species.
+          </p>
+        </div>
+        <div class="col-md-4 info-box">
+          <i class="fas fa-shield-alt"></i>
+          <a
+            href="adminPaneldemo.html"
+            style="text-decoration: none; color: black"
+            ><h4>Secure Admin Panel</h4></a
+          >
+          <p>
+            Admin can manage animal blood data and approve new veterinary
+            clinics safely.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+      <div class="container">
+        <p>© 2025 Species Blood Matcher and Locator</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

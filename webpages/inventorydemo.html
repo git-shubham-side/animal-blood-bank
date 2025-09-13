@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory - Species Blood Bank Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-color: #dc2626;
+        --secondary-color: #991b1b;
+        --accent-color: #fca5a5;
+        --success-color: #16a34a;
+        --warning-color: #d97706;
+        --danger-color: #dc2626;
+        --dark-color: #1f2937;
+        --light-color: #f8fafc;
+        --gradient: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        --sidebar-width: 260px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        min-height: 100vh;
+    }
+
+    /* Navbar Styles */
+    .navbar {
+        background: var(--gradient) !important;
+        box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
+        z-index: 1030;
+    }
+
+    .navbar-brand {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: white !important;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .navbar-brand::before {
+        content: "🩸";
+        font-size: 1.6rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--sidebar-width);
+        background: var(--gradient);
+        padding-top: 80px;
+        display: flex;
+        flex-direction: column;
+        z-index: 1020;
+        box-shadow: 4px 0 20px rgba(220, 38, 38, 0.2);
+    }
+
+    .sidebar a {
+        color: rgba(255, 255, 255, 0.9);
+        padding: 15px 25px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-radius: 0 25px 25px 0;
+        margin: 3px 0 3px 15px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar a i {
+        width: 20px;
+        text-align: center;
+    }
+
+    /* Main Content Styles */
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 30px;
+        min-height: calc(100vh - 80px);
+    }
+
+    .content-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border-left: 5px solid var(--primary-color);
+    }
+
+    .page-title {
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-subtitle {
+        color: #6b7280;
+        font-weight: 400;
+    }
+
+    /* Stats Cards */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+        border-left: 5px solid;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .stat-card.donors { border-left-color: var(--success-color); }
+    .stat-card.inventory { border-left-color: var(--primary-color); }
+    .stat-card.requests { border-left-color: var(--warning-color); }
+    .stat-card.emergency { border-left-color: var(--danger-color); }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .stat-icon {
+        float: right;
+        font-size: 2rem;
+        opacity: 0.7;
+    }
+
+    /* Filter and Action Bar */
+    .action-bar {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .filter-section {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        color: var(--dark-color);
+        min-width: max-content;
+    }
+
+    /* Buttons */
+    .btn-primary-custom {
+        background: var(--gradient);
+        border: none;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+        color: white;
+    }
+
+    .btn-sm-custom {
+        padding: 6px 12px;
+        font-size: 0.875rem;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+    /* Table Styles */
+    .inventory-table-container {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: var(--gradient);
+        color: white;
+        font-weight: 600;
+        border: none;
+        padding: 1rem;
+        font-size: 0.95rem;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-color: #e5e7eb;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    /* Species Badge */
+    .species-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .species-badge.cat { background: #fef3c7; color: #92400e; }
+    .species-badge.dog { background: #dbeafe; color: #1e40af; }
+    .species-badge.cow { background: #dcfce7; color: #166534; }
+    .species-badge.buffalo { background: #f3e8ff; color: #7c3aed; }
+    .species-badge.horse { background: #fed7d7; color: #b91c1c; }
+
+    /* Blood Group Badge */
+    .blood-group-badge {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    /* Status Indicators */
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .status-available .status-dot { background: var(--success-color); }
+    .status-low .status-dot { background: var(--warning-color); }
+    .status-critical .status-dot { background: var(--danger-color); }
+    .status-unavailable .status-dot { background: #6b7280; }
+
+    .status-available { color: var(--success-color); }
+    .status-low { color: var(--warning-color); }
+    .status-critical { color: var(--danger-color); }
+    .status-unavailable { color: #6b7280; }
+
+    /* Modal Enhancements */
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        background: var(--gradient);
+        color: white;
+        border-radius: 15px 15px 0 0;
+        border-bottom: none;
+        padding: 1.5rem;
+    }
+
+    .modal-title {
+        font-weight: 700;
+    }
+
+    .btn-close {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        opacity: 0.8;
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 0.75rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #6b7280;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar.show {
+            transform: translateX(0);
+        }
+        
+        .main-content {
+            margin-left: 0;
+        }
+        
+        .action-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="indexdemo.html">Species Blood Matcher and Locator - Admin</a>
+        <button class="btn btn-outline-light d-lg-none" type="button" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <a href="indexdemo.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="inventorydemo.html" class="active"><i class="fas fa-tint"></i> Blood Inventory</a>
+    <a href="donorsdemo.html"><i class="fas fa-hand-holding-heart"></i> Registered Donors</a>
+    <a href="clientRequestsdemo.html"><i class="fas fa-heart-pulse"></i> Blood Requests</a>
+    <a href="reports and analytics demo.html"><i class="fas fa-chart-line"></i> Reports & Analytics</a>
+    <a href="settingsdemo.html"><i class="fas fa-cog"></i> Settings</a>
+    <a href="adminLogindemo.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Page Header -->
+    <div class="content-header">
+        <h1 class="page-title">
+            <i class="fas fa-tint"></i>
+            Blood Inventory Management
+        </h1>
+        <p class="page-subtitle">Manage and monitor blood stock levels across all species</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-row">
+        <div class="stat-card donors">
+            <div class="stat-icon"><i class="fas fa-hand-holding-heart" style="color: var(--success-color);"></i></div>
+            <div class="stat-value" id="totalDonors">0</div>
+            <div class="stat-label">Total Registered Donors</div>
+        </div>
+        <div class="stat-card inventory">
+            <div class="stat-icon"><i class="fas fa-tint" style="color: var(--primary-color);"></i></div>
+            <div class="stat-value" id="totalUnits">0</div>
+            <div class="stat-label">Total Blood Units Available</div>
+        </div>
+        <div class="stat-card requests">
+            <div class="stat-icon"><i class="fas fa-heart-pulse" style="color: var(--warning-color);"></i></div>
+            <div class="stat-value" id="pendingRequests">0</div>
+            <div class="stat-label">Pending Requests</div>
+        </div>
+        <div class="stat-card emergency">
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle" style="color: var(--danger-color);"></i></div>
+            <div class="stat-value" id="criticalStock">0</div>
+            <div class="stat-label">Critical Stock Levels</div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <div class="filter-section">
+            <div class="filter-group">
+                <label class="filter-label">Species:</label>
+                <select id="speciesFilter" class="form-select" onchange="filterInventory()">
+                    <option value="">All Species</option>
+                    <option value="Cat">Cat</option>
+                    <option value="Dog">Dog</option>
+                    <option value="Cow">Cow</option>
+                    <option value="Buffalo">Buffalo</option>
+                    <option value="Horse">Horse</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Status:</label>
+                <select id="statusFilter" class="form-select" onchange="filterInventory()">
+                    <option value="">All Status</option>
+                    <option value="available">Available</option>
+                    <option value="low">Low Stock</option>
+                    <option value="critical">Critical</option>
+                    <option value="unavailable">Unavailable</option>
+                </select>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm-custom" onclick="resetFilters()">
+                <i class="fas fa-undo"></i> Reset Filters
+            </button>
+        </div>
+        <button class="btn btn-primary-custom" onclick="refreshInventory()">
+            <i class="fas fa-sync-alt"></i> Refresh Inventory
+        </button>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="inventory-table-container">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Species</th>
+                    <th>Breed</th>
+                    <th>Blood Group</th>
+                    <th>Available Units</th>
+                    <th>Status</th>
+                    <th>Last Donation</th>
+                    <th>Location</th>
+                    <th>Contact</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTable">
+                <!-- Data will be populated by JavaScript -->
+            </tbody>
+        </table>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <h3>No Inventory Data</h3>
+            <p>No registered donors found. Encourage more registrations to build your blood bank inventory.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Donor Details Modal -->
+<div class="modal fade" id="donorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-circle"></i> Donor Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="donorDetailsContent">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary-custom" onclick="contactDonor()">
+                    <i class="fas fa-phone"></i> Contact Donor
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    let allDonors = [];
+    let filteredDonors = [];
+    let currentDonor = null;
+
+    // Species icons
+    const speciesIcons = {
+        'Cat': 'fas fa-cat',
+        'Dog': 'fas fa-dog',
+        'Cow': 'fas fa-cow',
+        'Buffalo': 'fas fa-horse', // Using horse icon as fallback
+        'Horse': 'fas fa-horse'
+    };
+
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', function() {
+        loadInventoryData();
+        updateStatistics();
+    });
+
+    // Load inventory data from localStorage (from registration system)
+    function loadInventoryData() {
+        try {
+            const registeredSpecies = JSON.parse(localStorage.getItem('speciesInventory') || '[]');
+            allDonors = registeredSpecies.map((donor, index) => ({
+                ...donor,
+                id: donor.id || index + 1,
+                availableUnits: calculateAvailableUnits(donor),
+                status: getDonorStatus(donor),
+                lastDonationFormatted: formatDate(donor.lastDonationDate)
+            }));
+            filteredDonors = [...allDonors];
+            renderInventoryTable();
+        } catch (error) {
+            console.error('Error loading inventory data:', error);
+            showAlert('Error loading inventory data', 'danger');
+        }
+    }
+
+    // Calculate available units based on donor eligibility
+    function calculateAvailableUnits(donor) {
+        if (donor.isDiseased) return 0;
+        
+        // Check if enough time has passed since last donation
+        if (donor.lastDonationDate) {
+            const lastDonation = new Date(donor.lastDonationDate);
+            const now = new Date();
+            const daysSinceLastDonation = Math.floor((now - lastDonation) / (1000 * 60 * 60 * 24));
+            
+            // Different species have different donation intervals
+            const donationIntervals = {
+                'Cat': 60,    // 60 days
+                'Dog': 60,    // 60 days
+                'Cow': 90,    // 90 days
+                'Buffalo': 90, // 90 days
+                'Horse': 90   // 90 days
+            };
+            
+            const requiredInterval = donationIntervals[donor.speciesType] || 60;
+            if (daysSinceLastDonation < requiredInterval) return 0;
+        }
+        
+        // Age-based availability
+        const age = parseInt(donor.age);
+        if (age < 1 || age > 15) return 0; // Too young or too old
+        
+        return 1; // Each healthy, eligible donor can provide 1 unit
+    }
+
+    // Determine donor status
+    function getDonorStatus(donor) {
+        if (donor.isDiseased) return 'unavailable';
+        
+        const availableUnits = calculateAvailableUnits(donor);
+        if (availableUnits === 0) return 'unavailable';
+        
+        // Check age for status determination
+        const age = parseInt(donor.age);
+        if (age >= 1 && age <= 3) return 'available';
+        if (age >= 4 && age <= 8) return 'available';
+        if (age >= 9 && age <= 12) return 'low';
+        return 'critical';
+    }
+
+    // Format date for display
+    function formatDate(dateString) {
+        if (!dateString) return 'Never';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-IN', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    }
+
+    // Render inventory table
+    function renderInventoryTable() {
+        const tbody = document.getElementById('inventoryTable');
+        const emptyState = document.getElementById('emptyState');
+        
+        if (filteredDonors.length === 0) {
+            tbody.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        tbody.innerHTML = filteredDonors.map((donor, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>
+                    <span class="species-badge ${donor.speciesType.toLowerCase()}">
+                        <i class="${speciesIcons[donor.speciesType]}"></i>
+                        ${donor.speciesType}
+                    </span>
+                </td>
+                <td>${donor.breed}</td>
+                <td><span class="blood-group-badge">${donor.bloodGroup}</span></td>
+                <td class="text-center">
+                    <strong>${donor.availableUnits}</strong>
+                </td>
+                <td>
+                    <span class="status-indicator status-${donor.status}">
+                        <span class="status-dot"></span>
+                        ${donor.status.charAt(0).toUpperCase() + donor.status.slice(1)}
+                    </span>
+                </td>
+                <td>${donor.lastDonationFormatted}</td>
+                <td>
+                    <i class="fas fa-map-marker-alt text-muted"></i>
+                    ${donor.city}
+                </td>
+                <td>
+                    <i class="fas fa-phone text-muted"></i>
+                    ${donor.contactNumber}
+                </td>
+                <td>
+                    <button class="btn btn-primary-custom btn-sm-custom me-1" onclick="showDonorDetails(${donor.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-success btn-sm-custom" onclick="requestBlood(${donor.id})" 
+                            ${donor.status === 'unavailable' ? 'disabled' : ''}>
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Filter inventory
+    function filterInventory() {
+        const speciesFilter = document.getElementById('speciesFilter').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        
+        filteredDonors = allDonors.filter(donor => {
+            const matchesSpecies = !speciesFilter || donor.speciesType === speciesFilter;
+            const matchesStatus = !statusFilter || donor.status === statusFilter;
+            return matchesSpecies && matchesStatus;
+        });
+        
+        renderInventoryTable();
+        updateStatistics();
+    }
+
+    // Reset filters
+    function resetFilters() {
+        document.getElementById('speciesFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+        filteredDonors = [...allDonors];
+        renderInventoryTable();
+        updateStatistics();
+    }
+
+    // Refresh inventory
+    function refreshInventory() {
+        showLoadingSpinner();
+        setTimeout(() => {
+            loadInventoryData();
+            hideLoadingSpinner();
+            showAlert('Inventory refreshed successfully!', 'success');
+        }, 1000);
+    }
+
+    // Update statistics
+    function updateStatistics() {
+        const totalDonors = allDonors.length;
+        const totalUnits = allDonors.reduce((sum, donor) => sum + donor.availableUnits, 0);
+        const criticalStock = allDonors.filter(donor => donor.status === 'critical' || donor.status === 'low').length;
+        
+        document.getElementById('totalDonors').textContent = totalDonors;
+        document.getElementById('totalUnits').textContent = totalUnits;
+        document.getElementById('criticalStock').textContent = criticalStock;
+        document.getElementById('pendingRequests').textContent = '0'; // This would come from a requests system
+    }
+
+    // Show donor details
+    function showDonorDetails(donorId) {
+        currentDonor = allDonors.find(donor => donor.id === donorId);
+        if (!currentDonor) return;
+        
+        const content = document.getElementById('donorDetailsContent');
+        content.innerHTML = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-paw text-primary"></i> Species Information</h6>
+                    <p><strong>Species:</strong> ${currentDonor.speciesType}</p>
+                    <p><strong>Breed:</strong> ${currentDonor.breed}</p>
+                    <p><strong>Blood Group:</strong> <span class="blood-group-badge">${currentDonor.bloodGroup}</span></p>
+                    <p><strong>Age:</strong> ${currentDonor.age} years</p>
+                    <p><strong>Health Status:</strong> 
+                        <span class="badge ${currentDonor.isDiseased ? 'bg-warning' : 'bg-success'}">
+                            ${currentDonor.isDiseased ? `Diseased (${currentDonor.diseaseName})` : 'Healthy'}
+                        </span>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-user text-info"></i> Owner Information</h6>
+                    <p><strong>Owner Name:</strong> ${currentDonor.ownerName}</p>
+                    <p><strong>Contact:</strong> ${currentDonor.contactNumber}</p>
+                    <p><strong>City:</strong> ${currentDonor.city}</p>
+                    <p><strong>Address:</strong> ${currentDonor.address}</p>
+                    <p><strong>Registration Date:</strong> ${formatDate(currentDonor.registrationDate)}</p>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-tint text-danger"></i> Donation History</h6>
+                    <p><strong>Last Donation:</strong> ${currentDonor.lastDonationFormatted}</p>
+                    <p><strong>Available Units:</strong> <span class="badge bg-primary">${currentDonor.availableUnits}</span></p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-chart-line text-success"></i> Donation Status</h6>
+                    <p><strong>Current Status:</strong> 
+                        <span class="status-indicator status-${currentDonor.status}">
+                            <span class="status-dot"></span>
+                            ${

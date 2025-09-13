@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Requests - Species Blood Bank Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #dc2626;
+            --secondary-color: #991b1b;
+            --accent-color: #fca5a5;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --gradient: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: var(--gradient) !important;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
+            z-index: 1030;
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-brand::before {
+            content: "🩸";
+            font-size: 1.6rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            background: var(--gradient);
+            padding-top: 80px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1020;
+            box-shadow: 4px 0 20px rgba(220, 38, 38, 0.2);
+        }
+
+        .sidebar a {
+            color: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0 25px 25px 0;
+            margin: 3px 0 3px 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .content-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .page-title {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        /* Stats Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            border-left: 5px solid;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card.emergency { border-left-color: var(--danger-color); }
+        .stat-card.urgent { border-left-color: var(--warning-color); }
+        .stat-card.normal { border-left-color: var(--success-color); }
+        .stat-card.total { border-left-color: var(--primary-color); }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            float: right;
+            font-size: 2rem;
+            opacity: 0.7;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            min-width: max-content;
+        }
+
+        /* Buttons */
+        .btn-primary-custom {
+            background: var(--gradient);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+            color: white;
+        }
+
+        .btn-success-custom {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(22, 163, 74, 0.4);
+            color: white;
+        }
+
+        .btn-warning-custom {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-warning-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(217, 119, 6, 0.4);
+            color: white;
+        }
+
+        .btn-danger-custom {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+            color: white;
+        }
+
+        /* Table Styles */
+        .requests-table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: var(--gradient);
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-color: #e5e7eb;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+            transform: translateX(2px);
+            transition: all 0.3s ease;
+        }
+
+        /* Badges */
+        .priority-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .priority-badge.emergency {
+            background: #fed7d7;
+            color: #b91c1c;
+        }
+
+        .priority-badge.urgent {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-badge.normal {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .status-badge.pending {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.processing {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.fulfilled {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.cancelled {
+            background: #fed7d7;
+            color: #b91c1c;
+        }
+
+        .species-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .species-badge.human { background: #e0e7ff; color: #3730a3; }
+        .species-badge.cat { background: #fef3c7; color: #92400e; }
+        .species-badge.dog { background: #dbeafe; color: #1e40af; }
+        .species-badge.cow { background: #dcfce7; color: #166534; }
+        .species-badge.buffalo { background: #f3e8ff; color: #7c3aed; }
+        .species-badge.horse { background: #fed7d7; color: #b91c1c; }
+
+        .blood-group-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: var(--gradient);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border-bottom: none;
+            padding: 1.5rem;
+        }
+
+        .modal-title {
+            font-weight: 700;
+        }
+
+        .btn-close {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Form Styles */
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select, .form-control:focus, .form-select:focus {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.75rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        /* Progress Indicator */
+        .progress-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: #f8fafc;
+            border-left: 4px solid #e5e7eb;
+        }
+
+        .progress-step.completed {
+            border-left-color: var(--success-color);
+            background: #f0fdf4;
+        }
+
+        .progress-step.active {
+            border-left-color: var(--warning-color);
+            background: #fffbeb;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Species Blood Matcher and Locator - Admin</a>
+            <button class="btn btn-outline-light d-lg-none" type="button" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <a href="index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="inventory.html"><i class="fas fa-tint"></i> Blood Inventory</a>
+        <a href="clientRequests.html"><i class="fas fa-users"></i> Client Requests</a>
+        <a href="donors.html"><i class="fas fa-hand-holding-heart"></i> Registered Donors</a>
+        <a href="requests.html" class="active"><i class="fas fa-heart-pulse"></i> Blood Requests</a>
+        <a href="reports.html"><i class="fas fa-chart-line"></i> Reports & Analytics</a>
+        <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        <a href="adminLogin.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="content-header">
+            <h1 class="page-title">
+                <i class="fas fa-heart-pulse"></i>
+                Blood Request Management
+            </h1>
+            <p class="page-subtitle">Monitor and manage all blood requests across the platform</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-row">
+            <div class="stat-card emergency" onclick="filterByPriority('Emergency')">
+                <div class="stat-icon"><i class="fas fa-exclamation-triangle" style="color: var(--danger-color);"></i></div>
+                <div class="stat-value" id="emergencyCount">0</div>
+                <div class="stat-label">Emergency Requests</div>
+            </div>
+            <div class="stat-card urgent" onclick="filterByPriority('Urgent')">
+                <div class="stat-icon"><i class="fas fa-clock" style="color: var(--warning-color);"></i></div>
+                <div class="stat-value" id="urgentCount">0</div>
+                <div class="stat-label">Urgent Requests</div>
+            </div>
+            <div class="stat-card normal" onclick="filterByPriority('Normal')">
+                <div class="stat-icon"><i class="fas fa-heart" style="color: var(--success-color);"></i></div>
+                <div class="stat-value" id="normalCount">0</div>
+                <div class="stat-label">Normal Requests</div>
+            </div>
+            <div class="stat-card total" onclick="resetFilters()">
+                <div class="stat-icon"><i class="fas fa-list" style="color: var(--primary-color);"></i></div>
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Total Requests</div>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label class="filter-label">Priority:</label>
+                    <select id="priorityFilter" class="form-select" onchange="applyFilters()">
+                        <option value="">All Priorities</option>
+                        <option value="Emergency">Emergency</option>
+                        <option value="Urgent">Urgent</option>
+                        <option value="Normal">Normal</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status:</label>
+                    <select id="statusFilter" class="form-select" onchange="applyFilters()">
+                        <option value="">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Fulfilled">Fulfilled</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Species:</label>
+                    <select id="speciesFilter" class="form-select" onchange="applyFilters()">
+                        <option value="">All Species</option>
+                        <option value="Human">Human</option>
+                        <option value="Cat">Cat</option>
+                        <option value="Dog">Dog</option>
+                        <option value="Cow">Cow</option>
+                        <option value="Buffalo">Buffalo</option>
+                        <option value="Horse">Horse</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline-secondary" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary-custom" onclick="refreshRequests()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#newRequestModal">
+                    <i class="fas fa-plus"></i> New Request
+                </button>
+            </div>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="requests-table-container">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Request ID</th>
+                        <th>Requester</th>
+                        <th>Species</th>
+                        <th>Blood Group</th>
+                        <th>Quantity</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                        <th>Request Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requestsTable">
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+            <div id="emptyState" class="text-center py-5" style="display: none;">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <h3>No Requests Found</h3>
+                <p class="text-muted">No blood requests match your current filters.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Request Modal -->
+    <div class="modal fade" id="newRequestModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle"></i> New Blood Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newRequestForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Requester Name</label>
+                                    <input type="text" class="form-control" id="requesterName" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Contact Number</label>
+                                    <input type="tel" class="form-control" id="contactNumber" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Species Type</label>
+                                    <select class="form-select" id="speciesType" required>
+                                        <option value="">Select Species</option>
+                                        <option value="Human">Human</option>
+                                        <option value="Cat">Cat</option>
+                                        <option value="Dog">Dog</option>
+                                        <option value="Cow">Cow</option>
+                                        <option value="Buffalo">Buffalo</option>
+                                        <option value="Horse">Horse</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Blood Group</label>
+                                    <select class="form-select" id="bloodGroup" required>
+                                        <option value="">Select Blood Group</option>
+                                        <!-- Options will be populated based on species -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Quantity (Units)</label>
+                                    <input type="number" class="form-control" id="quantity" min="1" max="10" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Priority</label>
+                                    <select class="form-select" id="priority" required>
+                                        <option value="">Select Priority</option>
+                                        <option value="Emergency">Emergency</option>
+                                        <option value="Urgent">Urgent</option>
+                                        <option value="Normal">Normal</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Hospital/Clinic</label>
+                                    <input type="text" class="form-control" id="hospital" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">City</label>
+                                    <input type="text" class="form-control" id="city" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">State</label>
+                                    <input type="text" class="form-control" id="state" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Medical Emergency Details</label>
+                            <textarea class="form-control" id="emergencyDetails" rows="3" placeholder="Describe the medical situation requiring blood transfusion"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Patient Age</label>
+                            <input type="number" class="form-control" id="patientAge" min="0" max="100">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="submitRequest()">
+                        <i class="fas fa-save"></i> Submit Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Details Modal -->
+    <div class="modal fade" id="requestDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-info-circle"></i> Request Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="requestDetailsContent">
+                    <!-- Content populated by JavaScript -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success-custom" onclick="processRequest()">
+                        <i class="fas fa-cog"></i> Process Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let allRequests = [];
+        let filteredRequests = [];
+        let currentRequest = null;
+
+        // Species blood groups mapping
+        const speciesBloodGroups = {
+            'Human': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+            'Dog': ['DEA 1.1+', 'DEA 1.1-', 'DEA 1.2+', 'DEA 1.2-', 'DEA 3+', 'DEA 3-', 'DEA 4+', 'DEA 4-', 'DEA 5+', 'DEA 5-', 'DEA 7+', 'DEA 7-'],
+            'Cat': ['Type A', 'Type B', 'Type AB'],
+            'Cow': ['A', 'B', 'C', 'F', 'J', 'L', 'M', 'R', 'S', 'T', 'Z'],
+            'Buffalo': ['A', 'B', 'AB'],
+            'Horse': ['Aa', 'Ab', 'Ba', 'Bb', 'Ca', 'Cb', 'Da', 'Db', 'Ka', 'Kb', 'Pa', 'Pb', 'Qa', 'Qb']
+        };
+
+        // Species icons
+        const speciesIcons = {
+            'Human': 'fas fa-user',
+            'Cat': 'fas fa-cat',
+            'Dog': 'fas fa-dog',
+            'Cow': 'fas fa-cow',
+            'Buffalo': 'fas fa-horse',
+            'Horse': 'fas fa-horse'
+        };
+
+        // Sample requests data
+        const sampleRequests = [
+            {
+                id: 'REQ001',
+                requesterName: 'Dr. Rajesh Kumar',
+                contactNumber: '+91-9876543210',
+                speciesType: 'Human',
+                bloodGroup: 'O-',
+                quantity: 3,
+                priority: 'Emergency',
+                status: 'Pending',
+                hospital: 'Apollo Hospital',
+                city: 'Mumbai',
+                state: 'Maharashtra',
+                emergencyDetails: 'Patient suffered major trauma in accident, immediate blood transfusion required',
+                patientAge: 35,
+                requestDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+                estimatedDelivery: null
+            },
+            {
+                id: 'REQ002',
+                requesterName: 'Dr. Priya Sharma',
+                contactNumber: '+91-9876543211',
+                speciesType: 'Dog',
+                bloodGroup: 'DEA 1.1+',
+                quantity: 1,
+                priority: 'Urgent',
+                status: 'Processing',
+                hospital: 'Pet Care Veterinary Clinic',
+                city: 'Delhi',
+                state: 'Delhi',
+                emergencyDetails: 'Golden Retriever needs blood transfusion before surgery',
+                patientAge: 5,
+                requestDate: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
+                estimatedDelivery: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() // 2 hours from now
+            },
+            {
+                id: 'REQ003',
+                requesterName: 'Dr. Anil Verma',
+                contactNumber: '+91-9876543212',
+                speciesType: 'Cat',
+                bloodGroup: 'Type A',
+                quantity: 1,
+                priority: 'Normal',
+                status: 'Fulfilled',
+                hospital: 'Animal Welfare Center',
+                city: 'Bangalore',
+                state: 'Karnataka',
+                emergencyDetails: 'Routine blood transfusion for anemic cat',
+                patientAge: 3,
+                requestDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+                estimatedDelivery: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() // 2 hours ago
+            },
+            {
+                id: 'REQ004',
+                requesterName: 'Dr. Sarah Wilson',
+                contactNumber: '+91-9876543213',
+                speciesType: 'Human',
+                bloodGroup: 'AB+',
+                quantity: 2,
+                priority: 'Urgent',
+                status: 'Pending',
+                hospital: 'Max Healthcare',
+                city: 'Chennai',
+                state: 'Tamil Nadu',
+                emergencyDetails: 'Cancer patient requires blood transfusion during chemotherapy',
+                patientAge: 42,
+                requestDate: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
+                estimatedDelivery: null
+            },
+            {
+                id: 'REQ005',
+                requesterName: 'Dr. Vikram Singh',
+                contactNumber: '+91-9876543214',
+                speciesType: 'Cow',
+                bloodGroup: 'A',
+                quantity: 2,
+                priority: 'Normal',
+                status: 'Cancelled',
+                hospital: 'Rural Veterinary Hospital',
+                city: 'Jaipur',
+                state: 'Rajasthan',
+                emergencyDetails: 'Dairy cow with severe anemia',
+                patientAge: 8,
+                requestDate: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(), // 2 days ago
+                estimatedDelivery: null
+            },
+            {
+                id: 'REQ006',
+                requesterName: 'Dr. Meera Patel',
+                contactNumber: '+91-9876543215',
+                speciesType: 'Horse',
+                bloodGroup: 'Aa',
+                quantity: 3,
+                priority: 'Emergency',
+                status: 'Processing',
+                hospital: 'Equine Care Center',
+                city: 'Pune',
+                state: 'Maharashtra',
+                emergencyDetails: 'Racehorse injured during training, urgent transfusion needed',
+                patientAge: 6,
+                requestDate: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
+                estimatedDelivery: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString() // 3 hours from now
+            }
+        ];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRequests();
+            updateStatistics();
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Species type change handler
+            document.getElementById('speciesType').addEventListener('change', function() {
+                updateBloodGroupOptions(this.value);
+            });
+        }
+
+        // Update blood group options based on species
+        function updateBloodGroupOptions(species) {
+            const bloodGroupSelect = document.getElementById('bloodGroup');
+            bloodGroupSelect.innerHTML = '<option value="">Select Blood Group</option>';
+            
+            if (species && speciesBloodGroups[species]) {
+                speciesBloodGroups[species].forEach(group => {
+                    const option = document.createElement('option');
+                    option.value = group;
+                    option.textContent = group;
+                    bloodGroupSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Load requests from localStorage or use sample data
+        function loadRequests() {
+            try {
+                const savedRequests = localStorage.getItem('bloodRequestsData');
+                allRequests = savedRequests ? JSON.parse(savedRequests) : [...sampleRequests];
+                filteredRequests = [...allRequests];
+                renderRequestsTable();
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                allRequests = [...sampleRequests];
+                filteredRequests = [...allRequests];
+                renderRequestsTable();
+            }
+        }
+
+        // Save requests to localStorage
+        function saveRequests() {
+            try {
+                localStorage.setItem('bloodRequestsData', JSON.stringify(allRequests));
+            } catch (error) {
+                console.error('Error saving requests:', error);
+            }
+        }
+
+        // Render requests table
+        function renderRequestsTable() {
+            const tbody = document.getElementById('requestsTable');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (filteredRequests.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = filteredRequests.map((request, index) => `
+                <tr class="fade-in">
+                    <td>${index + 1}</td>
+                    <td>
+                        <strong class="text-primary">${request.id}</strong>
+                    </td>
+                    <td>
+                        <div>
+                            <strong>${request.requesterName}</strong>
+                            <br>
+                            <small class="text-muted">
+                                <i class="fas fa-phone"></i> ${request.contactNumber}
+                            </small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="species-badge ${request.speciesType.toLowerCase()}">
+                            <i class="${speciesIcons[request.speciesType]}"></i>
+                            ${request.speciesType}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="blood-group-badge">${request.bloodGroup}</span>
+                    </td>
+                    <td class="text-center">
+                        <strong>${request.quantity}</strong> ${request.quantity > 1 ? 'units' : 'unit'}
+                    </td>
+                    <td>
+                        <span class="priority-badge ${request.priority.toLowerCase()}">${request.priority}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${request.status.toLowerCase()}">${request.status}</span>
+                    </td>
+                    <td>
+                        <div>
+                            <i class="fas fa-hospital text-muted"></i> ${request.hospital}
+                            <br>
+                            <small class="text-muted">
+                                <i class="fas fa-map-marker-alt"></i> ${request.city}, ${request.state}
+                            </small>
+                        </div>
+                    </td>
+                    <td>
+                        <small>${formatDateTime(request.requestDate)}</small>
+                        ${request.estimatedDelivery ? `<br><small class="text-success">ETA: ${formatDateTime(request.estimatedDelivery)}</small>` : ''}
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-outline-primary btn-sm" onclick="showRequestDetails('${request.id}')" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${request.status === 'Pending' ? `
+                                <button class="btn btn-success-custom btn-sm" onclick="updateRequestStatus('${request.id}', 'Processing')" title="Process">
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                                <button class="btn btn-danger-custom btn-sm" onclick="updateRequestStatus('${request.id}', 'Cancelled')" title="Cancel">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            ` : request.status === 'Processing' ? `
+                                <button class="btn btn-success-custom btn-sm" onclick="updateRequestStatus('${request.id}', 'Fulfilled')" title="Mark as Fulfilled">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Format date and time
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const speciesFilter = document.getElementById('speciesFilter').value;
+            
+            filteredRequests = allRequests.filter(request => {
+                const matchesPriority = !priorityFilter || request.priority === priorityFilter;
+                const matchesStatus = !statusFilter || request.status === statusFilter;
+                const matchesSpecies = !speciesFilter || request.speciesType === speciesFilter;
+                return matchesPriority && matchesStatus && matchesSpecies;
+            });
+            
+            renderRequestsTable();
+        }
+
+        // Filter by priority (called from stat cards)
+        function filterByPriority(priority) {
+            document.getElementById('priorityFilter').value = priority;
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('speciesFilter').value = '';
+            applyFilters();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('priorityFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('speciesFilter').value = '';
+            filteredRequests = [...allRequests];
+            renderRequestsTable();
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const emergencyCount = allRequests.filter(req => req.priority === 'Emergency').length;
+            const urgentCount = allRequests.filter(req => req.priority === 'Urgent').length;
+            const normalCount = allRequests.filter(req => req.priority === 'Normal').length;
+            const totalCount = allRequests.length;
+            
+            document.getElementById('emergencyCount').textContent = emergencyCount;
+            document.getElementById('urgentCount').textContent = urgentCount;
+            document.getElementById('normalCount').textContent = normalCount;
+            document.getElementById('totalCount').textContent = totalCount;
+        }
+
+        // Submit new request
+        function submitRequest() {
+            const form = document.getElementById('newRequestForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const newRequest = {
+                id: 'REQ' + String(Date.now()).slice(-6),
+                requesterName: document.getElementById('requesterName').value,
+                contactNumber: document.getElementById('contactNumber').value,
+                speciesType: document.getElementById('speciesType').value,
+                bloodGroup: document.getElementById('bloodGroup').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                priority: document.getElementById('priority').value,
+                status: 'Pending',
+                hospital: document.getElementById('hospital').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                emergencyDetails: document.getElementById('emergencyDetails').value,
+                patientAge: parseInt(document.getElementById('patientAge').value) || null,
+                requestDate: new Date().toISOString(),
+                estimatedDelivery: null
+            };
+
+            allRequests.unshift(newRequest);
+            filteredRequests = [...allRequests];
+            saveRequests();
+            renderRequestsTable();
+            updateStatistics();
+
+            // Close modal and reset form
+            const modal = bootstrap.Modal.getInstance(document.getElementById('newRequestModal'));
+            modal.hide();
+            form.reset();
+            
+            showAlert('New blood request submitted successfully!', 'success');
+        }
+
+        // Show request details
+        function showRequestDetails(requestId) {
+            const request = allRequests.find(req => req.id === requestId);
+            if (!request) return;
+
+            currentRequest = request;
+            const content = document.getElementById('requestDetailsContent');
+            
+            content.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-info-circle text-primary"></i> Request Information</h6>
+                        <p><strong>Request ID:</strong> ${request.id}</p>
+                        <p><strong>Requester:</strong> ${request.requesterName}</p>
+                        <p><strong>Contact:</strong> ${request.contactNumber}</p>
+                        <p><strong>Hospital/Clinic:</strong> ${request.hospital}</p>
+                        <p><strong>Location:</strong> ${request.city}, ${request.state}</p>
+                        <p><strong>Request Date:</strong> ${formatDateTime(request.requestDate)}</p>
+                        ${request.estimatedDelivery ? `<p><strong>Estimated Delivery:</strong> ${formatDateTime(request.estimatedDelivery)}</p>` : ''}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-tint text-danger"></i> Blood Requirements</h6>
+                        <p><strong>Species:</strong> 
+                            <span class="species-badge ${request.speciesType.toLowerCase()}">
+                                <i class="${speciesIcons[request.speciesType]}"></i>
+                                ${request.speciesType}
+                            </span>
+                        </p>
+                        <p><strong>Blood Group:</strong> <span class="blood-group-badge">${request.bloodGroup}</span></p>
+                        <p><strong>Quantity:</strong> ${request.quantity} ${request.quantity > 1 ? 'units' : 'unit'}</p>
+                        <p><strong>Priority:</strong> <span class="priority-badge ${request.priority.toLowerCase()}">${request.priority}</span></p>
+                        <p><strong>Status:</strong> <span class="status-badge ${request.status.toLowerCase()}">${request.status}</span></p>
+                        ${request.patientAge ? `<p><strong>Patient Age:</strong> ${request.patientAge} years</p>` : ''}
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-notes-medical text-warning"></i> Medical Emergency Details</h6>
+                        <p class="bg-light p-3 rounded">${request.emergencyDetails || 'No additional details provided.'}</p>
+                    </div>
+                </div>
+                ${request.status === 'Processing' || request.status === 'Fulfilled' ? `
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="fw-bold mb-3"><i class="fas fa-clock text-info"></i> Progress Timeline</h6>
+                            <div class="progress-container">
+                                <div class="progress-step completed">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>Request Submitted - ${formatDateTime(request.requestDate)}</span>
+                                </div>
+                                <div class="progress-step ${request.status === 'Processing' || request.status === 'Fulfilled' ? 'completed' : 'active'}">
+                                    <i class="fas fa-cog text-warning me-2"></i>
+                                    <span>Processing Request</span>
+                                </div>
+                                <div class="progress-step ${request.status === 'Fulfilled' ? 'completed' : ''}">
+                                    <i class="fas fa-truck text-info me-2"></i>
+                                    <span>Blood Delivery</span>
+                                </div>
+                                <div class="progress-step ${request.status === 'Fulfilled' ? 'completed' : ''}">
+                                    <i class="fas fa-check-double text-success me-2"></i>
+                                    <span>Request Fulfilled</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+
+            const modal = new bootstrap.Modal(document.getElementById('requestDetailsModal'));
+            modal.show();
+        }
+
+        // Update request status
+        function updateRequestStatus(requestId, newStatus) {
+            const request = allRequests.find(req => req.id === requestId);
+            if (!request) return;
+
+            const oldStatus = request.status;
+            request.status = newStatus;
+            
+            // Set estimated delivery time if processing
+            if (newStatus === 'Processing' && !request.estimatedDelivery) {
+                const deliveryTime = new Date();
+                deliveryTime.setHours(deliveryTime.getHours() + (request.priority === 'Emergency' ? 2 : request.priority === 'Urgent' ? 4 : 8));
+                request.estimatedDelivery = deliveryTime.toISOString();
+            }
+
+            // If fulfilled, connect to inventory
+            if (newStatus === 'Fulfilled') {
+                connectToInventory(request);
+            }
+
+            saveRequests();
+            renderRequestsTable();
+            updateStatistics();
+            
+            showAlert(`Request ${request.id} status updated to ${newStatus}`, 'success');
+        }
+
+        // Connect fulfilled request to inventory
+        function connectToInventory(request) {
+            try {
+                // Update inventory to reflect blood usage
+                let inventory = JSON.parse(localStorage.getItem('speciesInventory') || '[]');
+                
+                // Find matching donor and update availability
+                const matchingDonors = inventory.filter(donor => 
+                    donor.speciesType === request.speciesType && 
+                    donor.bloodGroup === request.bloodGroup &&
+                    !donor.isDiseased
+                );
+
+                if (matchingDonors.length > 0) {
+                    // Mark donor as recently donated
+                    const donor = matchingDonors[0];
+                    donor.lastDonationDate = new Date().toISOString();
+                    
+                    // Save updated inventory
+                    localStorage.setItem('speciesInventory', JSON.stringify(inventory));
+                }
+
+                // Log the fulfillment for reports
+                let fulfillmentLog = JSON.parse(localStorage.getItem('fulfillmentLog') || '[]');
+                fulfillmentLog.push({
+                    requestId: request.id,
+                    species: request.speciesType,
+                    bloodGroup: request.bloodGroup,
+                    quantity: request.quantity,
+                    fulfilledDate: new Date().toISOString(),
+                    hospital: request.hospital,
+                    city: request.city
+                });
+                localStorage.setItem('fulfillmentLog', JSON.stringify(fulfillmentLog));
+                
+            } catch (error) {
+                console.error('Error connecting to inventory:', error);
+            }
+        }
+
+        // Refresh requests
+        function refreshRequests() {
+            loadRequests();
+            updateStatistics();
+            showAlert('Requests data refreshed successfully!', 'success');
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 100px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
+        }
+
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('show');
+        }
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

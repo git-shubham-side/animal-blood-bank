@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Species Blood Bank Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #dc2626;
+            --secondary-color: #991b1b;
+            --accent-color: #fca5a5;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --gradient: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: var(--gradient) !important;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
+            z-index: 1030;
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-brand::before {
+            content: "🩸";
+            font-size: 1.6rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            background: var(--gradient);
+            padding-top: 80px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1020;
+            box-shadow: 4px 0 20px rgba(220, 38, 38, 0.2);
+        }
+
+        .sidebar a {
+            color: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0 25px 25px 0;
+            margin: 3px 0 3px 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .content-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .page-title {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        /* Settings Grid */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Setting Cards */
+        .setting-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .setting-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .setting-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .setting-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .setting-icon.profile { background: var(--gradient); }
+        .setting-icon.system { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .setting-icon.notifications { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .setting-icon.security { background: linear-gradient(135deg, #10b981, #059669); }
+        .setting-icon.preferences { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .setting-icon.data { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        .setting-card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .setting-card-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Form Styles */
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.75rem;
+            transition: border-color 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        /* Button Styles */
+        .btn-primary-custom {
+            background: var(--gradient);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+            color: white;
+        }
+
+        .btn-danger-custom {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-danger-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+            color: white;
+        }
+
+        .btn-success-custom {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+
+        /* Toggle Switch Styles */
+        .form-switch .form-check-input {
+            width: 3rem;
+            height: 1.5rem;
+            border-radius: 3rem;
+        }
+
+        .form-switch .form-check-input:checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        /* Profile Image Upload */
+        .profile-image-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .profile-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-color);
+        }
+
+        .profile-image-upload {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-image-upload:hover {
+            transform: scale(1.1);
+            background: var(--secondary-color);
+        }
+
+        /* Statistics Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* Activity Log */
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: #f8fafc;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: #f1f5f9;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .activity-icon.login { background: var(--success-color); }
+        .activity-icon.update { background: var(--warning-color); }
+        .activity-icon.security { background: var(--danger-color); }
+
+        /* Data Management */
+        .data-card {
+            border: 2px dashed #d1d5db;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .data-card:hover {
+            border-color: var(--primary-color);
+            background: rgba(220, 38, 38, 0.02);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="indexdemo.html">Species Blood Matcher and Locator - Admin</a>
+            <button class="btn btn-outline-light d-lg-none" type="button" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <a href="indexdemo.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="inventorydemo.html"><i class="fas fa-tint"></i> Blood Inventory</a>
+        <a href="clientRequestsdemo.html"><i class="fas fa-users"></i> Client Requests</a>
+        <a href="donorsdemo.html"><i class="fas fa-hand-holding-heart"></i> Registered Donors</a>
+        <a href="clientRequestsdemo.html"><i class="fas fa-heart-pulse"></i> Blood Requests</a>
+        <a href="reports and analytics demo.html"><i class="fas fa-chart-line"></i> Reports & Analytics</a>
+        <a href="settingsdemo.html" class="active"><i class="fas fa-cog"></i> Settings</a>
+        <a href="adminLogindemo.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="content-header">
+            <h1 class="page-title">
+                <i class="fas fa-cog"></i>
+                System Settings
+            </h1>
+            <p class="page-subtitle">Configure and manage your blood bank system settings</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value" id="totalUsers">12</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="systemUptime">99.9%</div>
+                <div class="stat-label">System Uptime</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="dataBackups">Daily</div>
+                <div class="stat-label">Backup Status</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lastUpdate">2 hrs</div>
+                <div class="stat-label">Last System Update</div>
+            </div>
+        </div>
+
+        <!-- Settings Grid -->
+        <div class="settings-grid">
+            
+            <!-- Profile Settings Card -->
+            <div class="setting-card">
+                <div class="setting-card-header">
+                    <div class="setting-icon profile">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="setting-card-title">Profile Settings</h3>
+                        <p class="setting-card-description">Manage your admin profile information</p>
+                    </div>
+                </div>
+                
+                <div class="profile-image-container">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiByeD0iNjAiIGZpbGw9IiNkYzI2MjYiLz4KPHN2ZyB4PSIzMCIgeT0iMzAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xMiAxMmMtMi4yMSAwLTQtMS43OS00LTRzMS43OS00IDQtNCA0IDEuNzkgNCA0LTEuNzkgNC00IDR6bTAgMmM0LjQyIDAgOCAyLjY5IDggNnYySDR2LTJjMC0zLjMxIDMuNTgtNiA4LTZ6Ii8+Cjwvc3ZnPgo8L3N2Zz4=" 
+                          alt="Profile" class="profile-image" id="profileImage">
+                    <button class="profile-image-upload" onclick="document.getElementById('imageUpload').click()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                </div>
+
+                <form id="profileForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="firstName" value="Admin">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="lastName" value="User">
+                        </div>
+                    </div>
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" value="admin@bloodbank.com">
+                    
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-control" id="phone" value="+91-9876543210">
+                    
+                    <label class="form-label">Role</label>
+                    <select class="form-select" id="role">
+                        <option value="superadmin">Super Administrator</option>
+                        <option value="admin" selected>Administrator</option>
+                        <option value="moderator">Moderator</option>
+                    </select>
+                    
+                    <button type="button" class="btn btn-primary-custom" onclick="saveProfile()">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                </form>
+            </div>
+
+            <!-- System Configuration Card -->
+            <div class="setting-card">
+                <div class="setting-card-header">
+                    <div class="setting-icon system">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div>
+                        <h3 class="setting-card-title">System Configuration</h3>
+                        <p class="setting-card-description">Configure system-wide settings</p>
+                    </div>
+                </div>
+
+                <form id="systemForm">
+                    <label class="form-label">System Name</label>
+                    <input type="text" class="form-control" id="systemName" value="Species Blood Bank Management System">
+                    
+                    <label class="form-label">Time Zone</label>
+                    <select class="form-select" id="timezone">
+                        <option value="Asia/Kolkata" selected>Asia/Kolkata (IST)</option>
+                    </select>
+                    
+                    <label class="form-label">Language</label>
+                    <select class="form-select" id="language">
+                        <option value="en" selected>English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="mr">Marathi</option>
+                        <option value="te">Telegu</option>
+                    </select>
+                    
+                    <label class="form-label">Date Format</label>
+                    <select class="form-select" id="dateFormat">
+                        <option value="DD/MM/YYYY" selected>DD/MM/YYYY</option>
+                        <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                    </select>
+                    
+                    <button type="button" class="btn btn-primary-custom" onclick="saveSystem()">
+                        <i class="fas fa-save"></i> Save Configuration
+                    </button>
+                </form>
+            </div>
+
+            <!-- Notification Settings Card -->
+            <div class="setting-card">
+                <div class="setting-card-header">
+                    <div class="setting-icon notifications">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div>
+                        <h3 class="setting-card-title">Notification Settings</h3>
+                        <p class="setting-card-description">Manage notification preferences</p>
+                    </div>
+                </div>
+
+                <form id="notificationForm">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                        <label class="form-check-label" for="emailNotifications">
+                            <strong>Email Notifications</strong>
+                            <br><small class="text-muted">Receive notifications via email</small>
+                        </label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="smsNotifications">
+                        <label class="form-check-label" for="smsNotifications">
+                            <strong>SMS Notifications</strong>
+                            <br><small class="text-muted">Receive notifications via SMS</small>
+                        </label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="emergencyAlerts" checked>
+                        <label class="form-check-label" for="emergencyAlerts">
+                            <strong>Emergency Alerts</strong>
+                            <br><small class="text-muted">Critical blood request alerts</small>
+                        </label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="inventoryAlerts" checked>
+                        <label class="form-check-label" for="inventoryAlerts">
+                            <strong>Low Inventory Alerts</strong>
+                            <br><small class="text-muted">Notify when blood stock is low</small>
+                        </label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="systemUpdates">
+                        <label class="form-check-label" for="systemUpdates">
+                            <strong>System Updates</strong>
+                            <br><small class="text-muted">Maintenance and update notifications</small>
+                        </label>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary-custom" onclick="saveNotifications()">
+                        <i class="fas fa-save"></i> Save Preferences
+                    </button>
+                </form>
+            </div>
+
+            <!-- Security Settings Card -->
+            <div class="setting-card">
+                <div class="setting-card-header">
+                    <div class="setting-icon security">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <h3 class="setting-card-title">Security Settings</h3>
+                        <p class="setting-card-description">Manage security and authentication</p>
+                    </div>
+                </div>
+
+                <form id="securityForm">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" class="form-control" id="currentPassword" placeholder="Enter current password">
+                    
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-control" id="newPassword" placeholder="Enter new password">
+                    
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm new password">
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="twoFactorAuth">
+                        <label class="form-check-label" for="twoFactorAuth">
+                            <strong>Two-Factor Authentication</strong>
+                            <br><small class="text-muted">Enable 2FA for enhanced security</small>
+                        </label>
+                    </div>
+                    
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="sessionTimeout" checked>
+                        <label class="form-check-label" for="sessionTimeout">
+                            <strong>Auto Session Timeout</strong>
+                            <br><small class="text-muted">Automatically logout after inactivity</small>
+                        </label>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary-custom" onclick="updatePassword()">
+                        <i class="fas fa-key"></i> Update Password
+                    </button>
+                </form>
+            </div>
+
+            <!-- User Preferences Card -->
+            <div class="setting-card">
+                <div class="setting-card-header">
+                    <div class="setting-icon preferences">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <div>
+                        <h3 class="setting-card-title">User Preferences</h3>
+                        <p class="setting-card-description">Customize your user experience</p>
+                    </div>
+                </div>
+
+                <<form id="preferencesForm">
+    		<label class="form-label">Theme</label>
+    		<select class="form-select" id="theme">
+        	<option value="light" selected>Light Theme</option>
+        	<option value="dark">Dark Theme</option>
+        	<option value="auto">Auto (System)</option>
+    		</select>
+    
+    		<label class="form-label">Dashboard Layout</label>
+    		<select class="form-select" id="dashboardLayout">
+        	<option value="grid" selected>Grid Layout</option>
+        	<option value="list">List Layout</option>                                                                                 
+        	<option value="compact">Compact Layout</option>
+    		</select>
+
+    		<label class="form-label">Items Per Page</label>
+    		<select class="form-select" id="itemsPerPage">
+        	<option value="10">10 items</option>
+        	<option value="25" selected>25 items</option>
+        	<option value="50">50 items</option>
+        	<option value="100">100 items</option>
+    		</select>
+    
+    		<div class="form-check form-switch mb-3">
+        	<input class="form-check-input" type="checkbox" id="animations" checked>
+        	<label class="form-check-label" for="animations">
+            	<strong>Enable Animations</strong>
+            	<br><small class="text-muted">Smooth transitions and effects</small>
+        	</label>
+    		</div>
+
+    		<!-- Buttons -->
+    		<div class="d-flex gap-2 mt-3">
+        	<button type="button" class="btn btn-success" id="savePreferences">Save Changes</button>
+        	<button type="button" class="btn btn-secondary" id="cancelPreferences">Cancel</button>
+    		</div>
+		</form>
+
+		<script>
+    		const form = document.getElementById('preferencesForm');
+    		const themeSelect = document.getElementById('theme');
+    		const layoutSelect = document.getElementById('dashboardLayout');
+    		const itemsSelect = document.getElementById('itemsPerPage');
+    		const animationsToggle = document.getElementById('animations');
+
+    		const saveBtn = document.getElementById('savePreferences');
+    		const cancelBtn = document.getElementById('cancelPreferences');
+
+    		// Store initial values for cancel
+    		let initialValues = {
+        	theme: themeSelect.value,
+        	layout: layoutSelect.value,
+        	items: itemsSelect.value,
+        	animations: animationsToggle.checked
+    		};
+
+    		// Apply theme
+    		function applyTheme(theme) {
+        	document.body.classList.remove('light', 'dark');
+        	if (theme === 'dark') {
+            	document.body.classList.add('dark');
+        	} else if (theme === 'light') {
+            	document.body.classList.add('light');
+        	}
+        	// Auto could rely on system settings
+    		}
+
+    		// Apply layout
+    		function applyLayout(layout) {
+        	const dashboard = document.querySelector('#dashboard'); // Adjust selector as needed
+        	if (dashboard) {
+            	dashboard.setAttribute('data-layout', layout);
+        	}
+    		}
+
+    		// Apply items per page
+    		function applyItemsPerPage(items) {
+        	const container = document.querySelector('#itemsContainer'); // Adjust selector as needed
+        	if (container) {
+            	container.setAttribute('data-items', items);
+        	}
+    		}
+
+    		// Apply animations
+    		function applyAnimations(enable) {
+        	document.body.classList.toggle('disable-animations', !enable);
+    		}
+
+    		// Save Changes
+    		saveBtn.addEventListener('click', () => {
+        	const theme = themeSelect.value;
+        	const layout = layoutSelect.value;
+        	const items = itemsSelect.value;
+        	const animations = animationsToggle.checked;
+
+        	// Apply changes
+        	applyTheme(theme);
+        	applyLayout(layout);
+        	applyItemsPerPage(items);
+        	applyAnimations(animations);
+
+        	// Update initial values for cancel
+        	initialValues = { theme, layout, items, animations };
+
+        	alert('Preferences have been saved and applied.');
+   		});
+
+    		// Cancel Changes
+    		cancelBtn.addEventListener('click', () => {
+        	themeSelect.value = initialValues.theme;
+        	layoutSelect.value = initialValues.layout;
+        	itemsSelect.value = initialValues.items;
+        	animationsToggle.checked = initialValues.animations;
+        
+        	// Re-apply previous settings
+        	applyTheme(initialValues.theme);
+        	applyLayout(initialValues.layout);
+        	applyItemsPerPage(initialValues.items);
+        	applyAnimations(initialValues.animations);
+
+        	alert('Changes have been canceled.');
+    		});
+
+    		// Apply immediately on save (not on change)
+		</script>
+
+		<style>
+    		/* Example dark/light themes */
+    		body.light {
+        	background-color: #fff;
+        	color: #000;
+    		}
+
+    		body.dark {
+        	background-color: #222;
+        	color: #fff;
+    		}
+
+    		/* Disable animations */
+    		.disable-animations * {
+        	transition: none !important;
+        	animation: none !important;
+    		}
+		</style>
+
